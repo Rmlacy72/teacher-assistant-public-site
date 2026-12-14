@@ -644,10 +644,15 @@
       <div id="step-3" class="step-panel">
         <div class="step-eyebrow">Step 3 of 3</div>
         <h2 class="step-title">Choose your standards</h2>
-        <p class="step-subtitle">Select every standards set you use — you can pick more than one. Matches for your subject and grade band are shown first. You can change this anytime in Settings.</p>
+        <p class="step-subtitle">Pick your state, then check every standards set you use. Matches for your subject and grade are shown first. You can change this anytime in Settings.</p>
 
-        <input type="text" id="standardsSearch" placeholder="Search by state, subject, or name…"
-               oninput="filterStandardsOptions(this.value)"
+        <select id="standardsState" onchange="applyStandardsFilters()"
+                style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border, #d8d4cc); font-size:0.9rem; margin-bottom:10px; background:#fff;">
+          <option value="">Choose your state…</option>
+        </select>
+
+        <input type="text" id="standardsSearch" placeholder="Search by subject or name…"
+               oninput="applyStandardsFilters()"
                style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border, #d8d4cc); font-size:0.9rem; margin-bottom:14px;" />
 
         <div id="standardsLoading" class="standards-loading" style="display:none;">
@@ -904,7 +909,8 @@ async function loadStandardsOptions() {
       return;
     }
 
-    renderStandardsOptions(allStandardsSets);
+    buildStateOptions(allStandardsSets);
+    applyStandardsFilters();
 
   } catch (err) {
     loadingEl.style.display = "none";
@@ -945,9 +951,7 @@ function renderStandardsOptions(sets) {
       <div>
         <div class="std-name">${s.displayName || s.id}</div>
         <div class="std-meta">
-          ${s.state || ""}${s.state ? " · " : ""}${s.subject || ""} ·
-          Grades ${s.gradeBand || ""} ·
-          ${(s.standards || []).length} standards
+          ${stdMetaLine(s)}
         </div>
       </div>
     `;
@@ -962,15 +966,57 @@ function renderStandardsOptions(sets) {
   });
 }
 
-function filterStandardsOptions(query) {
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? allStandardsSets.filter(s =>
-        `${s.displayName || ""} ${s.id || ""} ${s.state || ""} ${s.subject || ""} ${s.gradeBand || ""}`
-          .toLowerCase().includes(q))
-    : allStandardsSets;
+const STATE_NAMES = { IL: "Illinois", MO: "Missouri", CA: "California", TX: "Texas", NY: "New York" };
+
+// One line under each set: "IL · Math · Grades 6–8 · 42 standards".
+// "Grades" only when the band is an actual grade range (K, 3, 9–12),
+// not a course name like Civics. The count is shown only when known,
+// since the list endpoint may not send each set's standards.
+function stdMetaLine(s) {
+  const parts = [];
+  if (s.state)   parts.push(s.state);
+  if (s.subject) parts.push(s.subject);
+  const band = (s.gradeBand || "").trim();
+  if (band) parts.push(/^(K|PK|Pre|\d)/i.test(band) ? `Grades ${band}` : band);
+  const n = Array.isArray(s.standards) && s.standards.length ? s.standards.length
+          : (s.standardCount ?? s.standardsCount ?? s.count ?? null);
+  if (n) parts.push(`${n} standards`);
+  return parts.join(" · ");
+}
+
+function buildStateOptions(sets) {
+  const sel = document.getElementById("standardsState");
+  const states = [...new Set(sets.map(s => s.state).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="">Choose your state…</option>` +
+    states.map(st => `<option value="${st}">${STATE_NAMES[st] || st}</option>`).join("") +
+    `<option value="__all">Show all states</option>`;
+  // Keep the state of anything already selected (e.g. after Back)
+  const picked = sets.find(s => selectedStandardsIds.has(s.id));
+  if (picked?.state) sel.value = picked.state;
+}
+
+function applyStandardsFilters() {
+  const state = document.getElementById("standardsState").value;
+  const q     = (document.getElementById("standardsSearch").value || "").trim().toLowerCase();
+  const noMsg = document.getElementById("noStandardsMsg");
+
+  if (!state) {
+    document.getElementById("standardsList").innerHTML = "";
+    noMsg.textContent   = "Choose your state to see its standards.";
+    noMsg.style.display = "block";
+    return;
+  }
+  noMsg.textContent = "No standards sets matched your search.";
+
+  const filtered = allStandardsSets.filter(s =>
+    (state === "__all" || s.state === state) &&
+    (!q || `${s.displayName || ""} ${s.id || ""} ${s.state || ""} ${s.subject || ""} ${s.gradeBand || ""}`
+             .toLowerCase().includes(q)));
   renderStandardsOptions(filtered);
 }
+
+// Kept for anything else that still calls the old name
+function filterStandardsOptions() { applyStandardsFilters(); }
 
 function toggleStandardsSet(id) {
   if (selectedStandardsIds.has(id)) {
