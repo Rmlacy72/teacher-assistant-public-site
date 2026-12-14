@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing — TeacherAssist.ai</title>
-  <meta name="description" content="Simple, transparent pricing for teachers. Start free for 5 days, then choose the plan that fits your classroom." />
+  <meta name="description" content="Simple, transparent pricing for teachers. Try everything free for 30 days with no credit card, then choose the plan that fits your classroom." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
@@ -462,7 +462,7 @@
 <!-- HEADER -->
 <div class="page-header">
   <h1>Simple, honest pricing</h1>
-  <p>Start free for 5 days. Then pick the plan that fits your classroom. Cancel anytime.</p>
+  <p>Try everything free for 30 days, no credit card required. Then pick the plan that fits your classroom.</p>
 
   <div class="billing-toggle">
     <button class="billing-btn active" id="btn-monthly" onclick="setBilling('monthly')">Monthly</button>
@@ -479,7 +479,7 @@
   <div class="trial-banner">
     <span class="icon">🎁</span>
     <div class="trial-banner-text">
-      <strong>Every plan starts with a free 5-day trial.</strong> Refundable if your district signs up. Full access to all features in your chosen plan. Cancel before day 5 and you're never charged.
+      <strong>Try everything free for 30 days.</strong> Full access to every feature for up to 100 graded student submissions. No credit card required. <a href="signup.html" style="color:#5a2ca0; font-weight:700;">Start your free trial →</a>
     </div>
   </div>
 
@@ -528,7 +528,7 @@
       </ul>
 
       <button class="plan-btn plan-btn-secondary" onclick="startCheckout('evaluation', currentBilling)">
-        Start free trial →
+        Choose Evaluation →
       </button>
     </div>
     
@@ -562,7 +562,7 @@
       </ul>
 
       <button class="plan-btn plan-btn-primary" onclick="startCheckout('data', currentBilling)">
-        Start free trial →
+        Choose Evaluation + Data →
       </button>
     </div>
 
@@ -593,7 +593,7 @@
       </ul>
 
       <button class="plan-btn plan-btn-secondary" onclick="startCheckout('full', currentBilling)">
-        Start free trial →
+        Choose Full Suite →
       </button>
     </div>
 
@@ -604,7 +604,7 @@
 <section class="compare-section">
   <div class="compare-header">
     <h2 style="font-family:'Lora',serif; font-size:1.7rem; margin-bottom:8px;">Compare plans</h2>
-    <p style="color:var(--muted); font-size:0.9rem;">Everything included in every plan starts with a 5-day free trial.</p>
+    <p style="color:var(--muted); font-size:0.9rem;">Every new teacher starts with a free 30 day trial of everything, no credit card required.</p>
   </div>
 
   <table class="compare-table">
@@ -700,11 +700,11 @@
   <div class="faq-grid">
     <div class="faq-item">
       <div class="faq-q">Do I need a credit card to start?</div>
-      <div class="faq-a">Yes, Your 5-day free trial starts immediately with no payment until day 5. </div>
+      <div class="faq-a">No. Your free trial starts as soon as you sign in with Google and lasts 30 days or 100 graded student submissions, whichever comes first. You only enter a card if you choose a plan.</div>
     </div>
     <div class="faq-item">
-      <div class="faq-q">What happens after the 5-day trial?</div>
-      <div class="faq-a">You'll be prompted to choose a plan. If you don't subscribe, your account becomes read-only — you can view past results but not run new evaluation sessions.</div>
+      <div class="faq-q">What happens when my free trial ends?</div>
+      <div class="faq-a">You'll be asked to choose a plan. You are never charged automatically. If you don't subscribe, your account becomes read only — you can view past results but not run new evaluation sessions.</div>
     </div>
     <div class="faq-item">
       <div class="faq-q">How does annual billing work?</div>
@@ -720,16 +720,16 @@
     </div>
     <div class="faq-item">
       <div class="faq-q">Is my student data private?</div>
-      <div class="faq-a">Yes. Student work is processed only for evaluation and never used to train AI models. Each teacher's data is isolated and never shared. Student names are replaced with initials.</div>
+      <div class="faq-a">Yes. Student work is processed only for evaluation and never used to train AI models. Each teacher's data is isolated and never shared. Student names are never sent to the AI.</div>
     </div>
   </div>
 </section>
 
 <!-- CTA -->
 <section class="cta-section">
-  <h2>Try it free for 5 days</h2>
-  <p>Full access to your selected plan. Cancel anytime.</p>
-  <a href="#" class="btn-white" onclick="startCheckout('full', 'monthly'); return false;">Start free trial →</a>
+  <h2>Try it free for 30 days</h2>
+  <p>Full access to every feature for up to 100 graded student submissions. No credit card required.</p>
+  <a href="signup.html" class="btn-white">Start free trial →</a>
 </section>
 
 <!-- FOOTER -->
@@ -752,7 +752,7 @@ let auth0Client = null;  // ← ADD this as the very first line inside your scri
 // ── Stripe price IDs — replace with your actual Stripe price IDs
 // Create these in your Stripe dashboard first
 const STRIPE_PRICES = {
-  Evaluation: {
+  evaluation: {
     monthly: "price_1TMZgnPInIKzlm6mikhUfn4m",
     annual:  "price_1TMZgoPInIKzlm6mLdQZKOBH"
   },
